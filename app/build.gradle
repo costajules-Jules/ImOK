@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'za.jules.iok'
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = 'za.jules.iok'
+        minSdk = 27
+        targetSdk = 34
+        versionCode = 1
+        versionName = '1.0'
+    }
+
+    signingConfigs {
+        iok {
+            storeFile = file('iok.keystore')
+            storePassword = 'iokiok'
+            keyAlias = 'iok'
+            keyPassword = 'iokiok'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig = signingConfigs.iok
+        }
+        release {
+            signingConfig = signingConfigs.iok
+            minifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+}

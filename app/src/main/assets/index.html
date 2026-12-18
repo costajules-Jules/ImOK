@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>IOK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#0b1220;color:#e8eef8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#app{max-width:520px;margin:0 auto;padding:10px 14px 28px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:6px}
+.logo{font-weight:900;font-size:26px;letter-spacing:2px;color:#22c55e;margin-right:auto}
+.pill{font-size:12px;font-weight:800;padding:5px 9px;border-radius:20px;background:#334155;letter-spacing:1px}
+.pill.mon{background:#15803d}.pill.chk{background:#b45309}.pill.alr{background:#b91c1c}
+button{font:inherit;border:0;border-radius:12px;cursor:pointer;color:#fff}
+.sm{background:#1e293b;padding:8px 10px;font-size:13px;font-weight:700}
+.quit{background:#991b1b}
+.timer{background:#111a2e;border-radius:16px;padding:12px;text-align:center}
+.lbl{color:#8aa0bf;font-size:15px}
+.big{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.bar,.gm{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar div,.gm div{height:100%;width:0;background:#22c55e}
+.gm div{background:#38bdf8}
+.iok{align-self:center;width:min(60vw,230px);height:min(60vw,230px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4ade80,#16a34a 60%,#14532d);font-size:40px;font-weight:900;box-shadow:0 10px 30px rgba(34,197,94,.35),inset 0 -6px 0 rgba(0,0,0,.25)}
+.iok:active{transform:scale(.96)}
+.sos{position:relative;overflow:hidden;background:#991b1b;padding:14px;display:flex;flex-direction:column;align-items:center;touch-action:none}
+.sos b,.sos small{position:relative}
+.sos b{font-size:28px;letter-spacing:3px}.sos small{opacity:.85}
+#sosFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#ef4444}
+.row{display:flex;gap:10px}
+.act{flex:1;background:#2563eb;padding:16px;font-size:18px;font-weight:800}
+.act.on{background:#475569}
+.act2{flex:1;background:#1e293b;padding:12px;font-weight:700}
+.info{background:#111a2e;border-radius:14px;padding:10px 12px;font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}
+.info .k{color:#8aa0bf}
+#log{font-size:12px;color:#8aa0bf;font-family:Consolas,monospace;line-height:1.5}
+/* alert overlay */
+.ov{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.ov.show{display:flex}
+.ov.check{background:#92400e}
+.ov.fall{animation:flash 1s infinite}
+.ov.send,.ov.sent{background:#7f1d1d}
+@keyframes flash{0%,100%{background:#b91c1c}50%{background:#450a0a}}
+#ovT{font-size:34px;font-weight:900;letter-spacing:1px}
+#ovM{font-size:18px;max-width:440px;line-height:1.35}
+#ovC{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums}
+.ov .iok{width:min(68vw,280px);height:min(68vw,280px);font-size:46px}
+#ovX{background:#0f172a;padding:12px 18px;font-weight:700;display:none}
+/* settings */
+.panel{position:fixed;inset:0;z-index:40;background:#0b1220;overflow:auto;display:none;padding:14px}
+.panel.show{display:block}
+.panel .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.panel h2{font-size:22px}
+.panel h3{font-size:14px;color:#22c55e;margin-top:8px;letter-spacing:1px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#8aa0bf}
+.f input,.f select{font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1px solid #334155;background:#111a2e;color:#fff;user-select:text;-webkit-user-select:text}
+.chk{display:flex;align-items:center;gap:10px;font-size:16px}
+.chk input{width:22px;height:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:13px;color:#8aa0bf;line-height:1.4}
+/* night + quit */
+#night{position:fixed;inset:0;z-index:30;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;color:#3a3a3a}
+#night.show{display:flex}
+#nClock{font-size:72px;font-weight:800}
+#quitP{position:fixed;inset:0;z-index:60;background:#0b1220;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#quitP.show{display:flex}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;padding:10px 16px;border-radius:12px;z-index:70;display:none;max-width:90vw;text-align:center}
+.warn{display:none;background:#7f1d1d;border-radius:12px;padding:10px 12px;font-size:14px}
+#log{white-space:pre-line}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">IOK</div>
+    <div id="pill" class="pill">STOPPED</div>
+    <button id="btnNight" class="sm">NIGHT</button>
+    <button id="btnFull" class="sm">[ ] FULL</button>
+    <button id="btnQuit" class="sm quit">QUIT</button>
+  </header>
+
+  <div id="warn" class="warn"></div>
+
+  <section class="timer">
+    <div class="lbl" id="tLbl">Monitoring is off</div>
+    <div class="big" id="tBig">--:--</div>
+    <div class="bar"><div id="tBar"></div></div>
+  </section>
+
+  <button id="btnIok" class="iok">I'M OK</button>
+
+  <button id="btnSos" class="sos"><span id="sosFill"></span><b>EMERGENCY</b><small>hold for 2 seconds</small></button>
+
+  <div class="row"><button id="btnStart" class="act">START MONITORING</button></div>
+
+  <div class="info">
+    <span class="k">Fall detect</span><span><span id="iFall">-</span><div class="gm"><div id="gBar"></div></div></span>
+    <span class="k">Location</span><span id="iGps">-</span>
+    <span class="k">Battery</span><span id="iBat">-</span>
+    <span class="k">SMS to</span><span id="iTo">-</span>
+  </div>
+
+  <div class="row">
+    <button id="btnSet" class="act2">SETTINGS</button>
+    <button id="btnTest" class="act2">SEND TEST SMS</button>
+  </div>
+  <div id="log"></div>
+  <p class="note">IOK keeps working in the background and with the screen off. The notification has an I'M OK button too. Use QUIT to stop everything.</p>
+</div>
+
+<div id="ov" class="ov">
+  <div id="ovT">CHECK-IN</div>
+  <div id="ovM"></div>
+  <div id="ovC"></div>
+  <button id="ovIok" class="iok">I'M OK</button>
+</div>
+
+<div id="setP" class="panel"><div class="in">
+  <div class="row" style="align-items:center"><h2 style="flex:1">Settings</h2><button id="setClose" class="sm">X CLOSE</button></div>
+
+  <h3>WHO TO SMS</h3>
+  <label class="f">Your name (used in the message)<input id="sName" maxlength="40" placeholder="e.g. Jules"></label>
+  <label class="f">Primary phone number<input id="sPri" inputmode="tel" placeholder="082 123 4567 or +27821234567"></label>
+  <label class="f">Backup phone number (optional)<input id="sBak" inputmode="tel" placeholder="optional"></label>
+  <div class="two">
+    <label class="f">Country code for 0... numbers<input id="sCc" inputmode="numeric" placeholder="27"></label>
+    <label class="f">Backup gets the alert<select id="sMode"><option value="always">Always</option><option value="failover">Only if primary fails</option></select></label>
+  </div>
+
+  <h3>CHECK-IN TIMER</h3>
+  <div class="two">
+    <label class="f">Beep every (minutes)<input id="sInt" type="number" min="1" max="720"></label>
+    <label class="f">Time to answer (minutes)<input id="sWin" type="number" min="0.5" max="60" step="0.5"></label>
+  </div>
+
+  <h3>FALL DETECTION</h3>
+  <label class="chk"><input type="checkbox" id="sFall"> Fall detection on</label>
+  <div class="two">
+    <label class="f">Sensitivity<select id="sSens"><option value="low">Low (fewer false alarms)</option><option value="med">Medium</option><option value="high">High</option></select></label>
+    <label class="f">Time to cancel (seconds)<input id="sFs" type="number" min="5" max="300"></label>
+  </div>
+
+  <div class="row" style="margin-top:8px"><button id="setSave" class="act">SAVE</button></div>
+  <div class="row"><button id="setSim" class="act2">SIMULATE FALL</button></div>
+
+  <h3>PHONE PERMISSIONS</h3>
+  <div id="permInfo" class="note"></div>
+  <div class="row">
+    <button id="pAsk" class="act2">GRANT PERMISSIONS</button>
+    <button id="pBat" class="act2">RUN IN BACKGROUND</button>
+  </div>
+  <div class="row"><button id="pFsi" class="act2">ALERTS OVER LOCK SCREEN</button></div>
+  <p class="note">"Run in background" stops Android from putting IOK to sleep. Turn the alarm volume up: the beeps use the alarm sound. SMS are sent from this phone's own SIM, at your normal SMS rate.</p>
+</div></div>
+
+<div id="night"><div id="nClock">--:--</div><div id="nNext"></div><div style="margin-top:20px">tap to wake</div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const hasNative = typeof window.IOK !== 'undefined';
+let S = {state:'STOPPED'}, cfg = {};
+
+function loadCfg(){ try{ cfg = JSON.parse(IOK.getSettings()); }catch(e){ cfg = {}; } }
+function fmt(ms){
+  ms=Math.max(0,ms); const s=Math.ceil(ms/1000);
+  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), r=s%60, p=n=>(n<10?'0':'')+n;
+  return h ? h+':'+p(m)+':'+p(r) : p(m)+':'+p(r);
+}
+function hhmm(){ return new Date().toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false}); }
+let toastT=0;
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>el.style.display='none',3500); }
+function normNum(s){
+  s=String(s||'').replace(/[^\d+]/g,''); if(!s) return '';
+  if(s.startsWith('00')) s='+'+s.slice(2);
+  else if(s.startsWith('0')) s='+'+(cfg.cc||'27')+s.slice(1);
+  else if(!s.startsWith('+')) s='+'+s;
+  return s;
+}
+function cmd(a){ if(hasNative) IOK.cmd(a); }
+
+/* ---------- render ---------- */
+function poll(){
+  if(!hasNative) return;
+  try{ S = JSON.parse(IOK.getState()); }catch(e){ return; }
+  render();
+}
+let lastState='';
+function render(){
+  const now=S.now||Date.now(), st=S.state||'STOPPED';
+  const pmap={STOPPED:['STOPPED',''],MONITOR:['MONITORING','mon'],CHECKIN:['CHECK-IN','chk'],FALL:['FALL','alr'],SENDING:['SENDING','alr'],SENT:['ALERT SENT','alr']};
+  const pm=pmap[st]||pmap.STOPPED;
+  $('pill').textContent=pm[0]; $('pill').className='pill '+pm[1];
+
+  let lbl='Monitoring is off', big='--:--', frac=0;
+  const intMs=(cfg.interval||30)*60000;
+  if(st==='MONITOR'){ lbl='Next check-in in'; big=fmt(S.nextCheck-now); frac=1-(S.nextCheck-now)/intMs; }
+  else if(st==='CHECKIN'){ lbl='Press I\'M OK - SMS in'; big=fmt(S.deadline-now); frac=1; }
+  else if(st==='FALL'){ lbl='Fall - SMS in'; big=fmt(S.deadline-now); frac=1; }
+  else if(st==='SENDING'){ lbl='Sending SMS'; big='...'; }
+  else if(st==='SENT'){ lbl='Alert sent'; big='SENT'; }
+  $('tLbl').textContent=lbl; $('tBig').textContent=big;
+  $('tBar').style.width=Math.max(0,Math.min(1,frac))*100+'%';
+
+  // overlay
+  const ov=$('ov');
+  if(st==='CHECKIN'||st==='FALL'||st==='SENDING'||st==='SENT'){
+    const kind={CHECKIN:'check',FALL:'fall',SENDING:'send',SENT:'sent'}[st];
+    const title={CHECKIN:'CHECK-IN',FALL:'FALL DETECTED',SENDING:'SENDING ALERT',SENT:'ALERT SENT'}[st];
+    ov.className='ov show '+kind;
+    $('ovT').textContent=title;
+    $('ovM').textContent=S.info||'';
+    $('ovC').textContent=(st==='CHECKIN'||st==='FALL')?fmt(S.deadline-now):'';
+    if(lastState!==st) $('night').classList.remove('show');
+  } else ov.className='ov';
+  lastState=st;
+
+  const btn=$('btnStart');
+  btn.textContent=S.monitoring?'STOP MONITORING':'START MONITORING';
+  btn.classList.toggle('on',!!S.monitoring);
+
+  const gNow=S.gNow||1, gPeak=S.gPeak||1;
+  $('iFall').textContent = !cfg.fall ? 'OFF' : (S.monitoring ? ('ON ('+cfg.sens+')  now '+gNow.toFixed(2)+' g, peak '+gPeak.toFixed(1)+' g') : 'ON ('+cfg.sens+') - starts with monitoring');
+  $('gBar').style.width=Math.min(100,gPeak/4*100)+'%';
+  $('iGps').textContent = (S.lat!=null) ? ('fix +/-'+S.acc+' m, '+fmtAge(S.locAge)+' ago') : (S.running?'waiting for fix...':'-');
+  $('iBat').textContent = (S.battery>=0) ? S.battery+'%' : '-';
+  $('iTo').textContent = cfg.primary ? (cfg.primary+(cfg.backup?(' / backup '+cfg.backup):'')) : 'not set - open SETTINGS';
+
+  const lg=$('log'); const lines=(S.log||[]).join('\n');
+  if(lg.textContent!==lines){ lg.textContent=lines; }
+
+  if($('night').classList.contains('show')){
+    $('nClock').textContent=hhmm();
+    $('nNext').textContent= st==='MONITOR' ? ('next check-in '+fmt(S.nextCheck-now)) : '';
+  }
+}
+function fmtAge(s){ s=Math.max(0,s|0); return s<120 ? s+' s' : Math.round(s/60)+' min'; }
+
+function checkWarn(){
+  if(!hasNative){ $('warn').textContent='This page only works inside the IOK app.'; $('warn').style.display='block'; return; }
+  let p={}; try{ p=JSON.parse(IOK.perms()); }catch(e){}
+  const w=[];
+  if(!p.sms) w.push('SMS permission is OFF - alerts cannot be sent');
+  if(!p.location) w.push('Location permission is OFF - no map link in alerts');
+  if(!p.notify) w.push('Notifications are OFF');
+  const el=$('warn'); el.textContent=w.join('. '); el.style.display=w.length?'block':'none';
+  $('permInfo').textContent='SMS: '+(p.sms?'allowed':'NOT allowed')+'  |  Location: '+(p.location?'allowed':'NOT allowed')+'  |  Notifications: '+(p.notify?'allowed':'NOT allowed')+'  |  Background: '+(p.battery?'allowed':'may be put to sleep')+'  |  Alerts over lock screen: '+(p.fullscreenAlert?'allowed':'not allowed');
+  return p;
+}
+
+/* ---------- buttons ---------- */
+$('btnIok').addEventListener('click',()=>{
+  if(!S.monitoring && S.state==='STOPPED'){ toast('Press START MONITORING first'); return; }
+  cmd('ok'); if(S.state==='MONITOR') toast('Check-in recorded');
+});
+$('ovIok').addEventListener('click',()=>cmd('ok'));
+
+$('btnStart').addEventListener('click',()=>{
+  if(S.monitoring){ cmd('stop'); return; }
+  loadCfg();
+  if(!cfg.primary){ toast('Enter a phone number first'); openSettings(); return; }
+  const p=checkWarn()||{};
+  if(!p.sms){ IOK.askPerms(); toast('Please allow SMS, then press START again'); return; }
+  cmd('start');
+  let asked=false; try{ asked=localStorage.getItem('iok_bat')==='1'; }catch(e){}
+  if(!p.battery && !asked){ try{ localStorage.setItem('iok_bat','1'); }catch(e){} setTimeout(()=>IOK.batterySettings(),800); }
+});
+
+$('btnTest').addEventListener('click',()=>{
+  loadCfg();
+  if(!cfg.primary){ toast('Enter a phone number first'); openSettings(); return; }
+  const p=checkWarn()||{};
+  if(!p.sms){ IOK.askPerms(); toast('Please allow SMS first'); return; }
+  cmd('test'); toast('Sending test SMS...');
+});
+
+let sosStart=0, sosRaf=0;
+const sos=$('btnSos');
+function sosStep(){
+  const p=(performance.now()-sosStart)/2000;
+  $('sosFill').style.width=Math.min(100,p*100)+'%';
+  if(p>=1){ sosEnd(); triggerSos(); return; }
+  sosRaf=requestAnimationFrame(sosStep);
+}
+function sosEnd(){ cancelAnimationFrame(sosRaf); sosStart=0; $('sosFill').style.width='0%'; }
+function triggerSos(){
+  loadCfg();
+  if(!cfg.primary){ toast('Enter a phone number first'); openSettings(); return; }
+  cmd('sos'); toast('EMERGENCY alert sending');
+}
+sos.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  try{ sos.setPointerCapture(e.pointerId); }catch(err){}
+  sosStart=performance.now(); sosRaf=requestAnimationFrame(sosStep);
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sos.addEventListener(ev,()=>{ if(sosStart) sosEnd(); }));
+sos.addEventListener('contextmenu',e=>e.preventDefault());
+
+$('btnFull').addEventListener('click',()=>{ if(hasNative) IOK.fullscreen(); });
+$('btnQuit').addEventListener('click',()=>{ if(hasNative) IOK.quit(); });
+$('btnNight').addEventListener('click',()=>{ $('night').classList.add('show'); render(); });
+$('night').addEventListener('click',()=>$('night').classList.remove('show'));
+
+/* ---------- settings ---------- */
+function openSettings(){
+  loadCfg();
+  $('sName').value=cfg.name||''; $('sPri').value=cfg.primary||''; $('sBak').value=cfg.backup||''; $('sCc').value=cfg.cc||'27';
+  $('sMode').value=cfg.backupMode||'always';
+  $('sInt').value=cfg.interval||30; $('sWin').value=cfg.window||2;
+  $('sFall').checked=cfg.fall!==false; $('sSens').value=cfg.sens||'med'; $('sFs').value=cfg.fallSecs||30;
+  checkWarn();
+  $('setP').classList.add('show');
+}
+function saveSettings(){
+  cfg.cc=String($('sCc').value||'27').replace(/\D/g,'')||'27';
+  const n={
+    name:$('sName').value.trim(),
+    cc:cfg.cc,
+    primary:normNum($('sPri').value),
+    backup:normNum($('sBak').value),
+    backupMode:$('sMode').value,
+    interval:Math.min(720,Math.max(1,parseFloat($('sInt').value)||30)),
+    window:Math.min(60,Math.max(0.5,parseFloat($('sWin').value)||2)),
+    fall:$('sFall').checked,
+    sens:$('sSens').value,
+    fallSecs:Math.min(300,Math.max(5,parseInt($('sFs').value)||30))
+  };
+  if(hasNative) IOK.saveSettings(JSON.stringify(n));
+  loadCfg();
+  $('setP').classList.remove('show');
+  toast('Settings saved');
+}
+$('btnSet').addEventListener('click',openSettings);
+$('setClose').addEventListener('click',()=>$('setP').classList.remove('show'));
+$('setSave').addEventListener('click',saveSettings);
+$('setSim').addEventListener('click',()=>{
+  $('setP').classList.remove('show');
+  if(S.state!=='MONITOR'){ toast('Start monitoring first'); return; }
+  cmd('simfall');
+});
+$('pAsk').addEventListener('click',()=>{ if(hasNative) IOK.askPerms(); });
+$('pBat').addEventListener('click',()=>{ if(hasNative) IOK.batterySettings(); });
+$('pFsi').addEventListener('click',()=>{ if(hasNative) IOK.alertSettings(); });
+
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ loadCfg(); checkWarn(); } });
+
+if(hasNative){ loadCfg(); }
+checkWarn();
+setInterval(poll,250);
+setInterval(checkWarn,5000);
+poll();
+})();
+</script>
+</body>
+</html>
