@@ -149,7 +149,11 @@ button{font:inherit;border:0;border-radius:12px;cursor:pointer;color:#fff}
     <button id="pAsk" class="act2">GRANT PERMISSIONS</button>
     <button id="pBat" class="act2">RUN IN BACKGROUND</button>
   </div>
-  <div class="row"><button id="pFsi" class="act2">ALERTS OVER LOCK SCREEN</button></div>
+  <div class="row">
+    <button id="pApp" class="act2">IOK APP SETTINGS</button>
+    <button id="pFsi" class="act2">ALERTS OVER LOCK SCREEN</button>
+  </div>
+  <p class="note"><b>If SMS will not switch on:</b> press IOK APP SETTINGS, tap the three dots (top right) and choose "Allow restricted settings". Then go to Permissions &gt; SMS &gt; Allow. Android locks SMS for apps installed from a file until you do this.</p>
   <p class="note">"Run in background" stops Android from putting IOK to sleep. Turn the alarm volume up: the beeps use the alarm sound. SMS are sent from this phone's own SIM, at your normal SMS rate.</p>
 </div></div>
 
@@ -245,7 +249,7 @@ function checkWarn(){
   if(!p.sms) w.push('SMS permission is OFF - alerts cannot be sent');
   if(!p.location) w.push('Location permission is OFF - no map link in alerts');
   if(!p.notify) w.push('Notifications are OFF');
-  const el=$('warn'); el.textContent=w.join('. '); el.style.display=w.length?'block':'none';
+  const el=$('warn'); el.textContent=w.length?(w.join('. ')+'. Tap here to fix.'):''; el.style.display=w.length?'block':'none';
   $('permInfo').textContent='SMS: '+(p.sms?'allowed':'NOT allowed')+'  |  Location: '+(p.location?'allowed':'NOT allowed')+'  |  Notifications: '+(p.notify?'allowed':'NOT allowed')+'  |  Background: '+(p.battery?'allowed':'may be put to sleep')+'  |  Alerts over lock screen: '+(p.fullscreenAlert?'allowed':'not allowed');
   return p;
 }
@@ -343,6 +347,8 @@ $('setSim').addEventListener('click',()=>{
 $('pAsk').addEventListener('click',()=>{ if(hasNative) IOK.askPerms(); });
 $('pBat').addEventListener('click',()=>{ if(hasNative) IOK.batterySettings(); });
 $('pFsi').addEventListener('click',()=>{ if(hasNative) IOK.alertSettings(); });
+$('pApp').addEventListener('click',()=>{ if(hasNative) IOK.appSettings(); });
+$('warn').addEventListener('click',()=>{ if(hasNative) IOK.askPerms(); });
 
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ loadCfg(); checkWarn(); } });
 

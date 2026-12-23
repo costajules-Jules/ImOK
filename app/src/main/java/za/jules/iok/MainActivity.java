@@ -63,7 +63,43 @@ public class MainActivity extends Activity {
 
     // ---------------- permissions ----------------
 
-    private void askPermissions() {
+    private boolean fromButton = false;
+
+    /** Called from the GRANT PERMISSIONS button. */
+    private void askPermissionsButton() {
+        fromButton = true;
+        if (!askPermissions()) {
+            fromButton = false;
+            IokService.log("All permissions already allowed");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        boolean button = fromButton;
+        fromButton = false;
+        if (!granted(Manifest.permission.SEND_SMS)) {
+            IokService.log("SMS still not allowed");
+            // Android blocked it (restricted setting, or refused before): open IOK's own settings page
+            if (button) openAppSettings();
+        }
+    }
+
+    private void openAppSettings() {
+        IokService.log("Opening IOK settings: Permissions > SMS > Allow");
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            IokService.log("Could not open settings: " + e.getMessage());
+        }
+    }
+
+    /** Asks for any missing permissions. Returns false if nothing was missing. */
+    private boolean askPermissions() {
         ArrayList<String> want = new ArrayList<>();
         want.add(Manifest.permission.SEND_SMS);
         want.add(Manifest.permission.ACCESS_FINE_LOCATION);
@@ -73,7 +109,9 @@ public class MainActivity extends Activity {
         for (String p : want) {
             if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) missing.add(p);
         }
-        if (!missing.isEmpty()) requestPermissions(missing.toArray(new String[0]), 1);
+        if (missing.isEmpty()) return false;
+        requestPermissions(missing.toArray(new String[0]), 1);
+        return true;
     }
 
     private boolean granted(String p) {
@@ -193,7 +231,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void askPerms() {
-            runOnUiThread(MainActivity.this::askPermissions);
+            runOnUiThread(MainActivity.this::askPermissionsButton);
+        }
+
+        @JavascriptInterface
+        public void appSettings() {
+            runOnUiThread(MainActivity.this::openAppSettings);
         }
 
         @JavascriptInterface
